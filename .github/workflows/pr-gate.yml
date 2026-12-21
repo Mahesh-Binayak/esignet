@@ -10,11 +10,16 @@ on:
 
 permissions:
   contents: read           # checkout
-  pull-requests: write     # dependency-review + Trivy + pgpverify PR comments
-  security-events: write   # Trivy SARIF upload to the Security tab
 
 jobs:
   pr-gate:
+    # A called workflow cannot request more than the caller grants, so this must
+    # cover every job in kattu's pr-gate.yml, including jobs that get skipped.
+    permissions:
+      contents: write          # detect: stack-detection cache commit (push events only)
+      pull-requests: write     # dependency-review + Trivy + pgpverify PR comments
+      security-events: write   # SARIF upload to the Security tab
+      checks: write            # reviewdog PR annotations
     # Testing ref (fork/branch holding the updated gate). After the kattu PR
     # merges, switch to: mosip/kattu/.github/workflows/pr-gate.yml@<release-tag>
     uses: mosip/kattu/.github/workflows/pr-gate.yml@develop
